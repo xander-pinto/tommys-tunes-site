@@ -312,4 +312,12 @@ window.TIKTOK_DATA = [
   { id: '7709657070500384014', caption: 'Joe Cip. takes the mic into the crowd and everyone gets a turn.', views: '1358', people: ['joe-cip'], services: [] },
   { id: '7709331643395345678', caption: 'Anderson goes from "Somebody That I Used to Know" into Drake\'s "Nokia."', views: '1078', people: ['anderson'], services: [] },
   { id: '7708936928913149197', caption: 'Mr. and Mrs. for the first time, at Crest Hollow.', views: '3883', people: ['mike'], services: ['weddings'] },
+  /* --- Tenth pass 2026-11-30: six clips from Nov 24 to Nov 29. Placed by
+     Xander. --- */
+  { id: '7713664954909429006', caption: 'Joe Cip. brings the newlyweds in at the Waterview, Port Jefferson.', views: '720', people: ['joe-cip'], services: ['weddings'] },
+  { id: '7713032616827538701', caption: 'Anderson on the decks at Land\'s End, Sayville, and the crowd can\'t get enough.', views: '1270', people: ['anderson'], services: [] },
+  { id: '7712668379194101005', caption: 'Leo brings the couple in to a room full of light-up sticks at the Lannin.', views: '804', people: ['leo'], services: ['weddings'] },
+  { id: '7712225800153500942', caption: 'PJ gets the tent going, then the bridal party walks in with signs and cutouts.', views: '1542', people: ['pj'], services: ['weddings'] },
+  { id: '7711929085806562573', caption: 'Anderson turns a classic into a banger.', views: '4471', people: ['anderson'], services: ['weddings'] },
+  { id: '7711579685846600973', caption: 'Spin the bottle at the Waterview, and the whole floor cheers.', views: '1158', people: [], services: ['weddings'] },
 ];

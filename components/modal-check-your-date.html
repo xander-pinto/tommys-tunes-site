@@ -19,6 +19,14 @@
     <form name="check-your-date" method="POST" action="/thank-you.html" data-netlify="true" netlify-honeypot="bot-field">
       <input type="hidden" name="form-name" value="check-your-date">
       <p style="display:none;"><label>Don't fill this out: <input name="bot-field"></label></p>
+      <!-- Lead attribution, filled by /js/tracking.js. Static so Netlify registers them. -->
+      <input type="hidden" name="first_source" value="">
+      <input type="hidden" name="first_medium" value="">
+      <input type="hidden" name="first_campaign" value="">
+      <input type="hidden" name="last_source" value="">
+      <input type="hidden" name="gclid" value="">
+      <input type="hidden" name="landing_page" value="">
+      <input type="hidden" name="referrer" value="">
 
       <div class="field">
         <label for="cyd-name">Your name</label>
@@ -73,6 +81,7 @@
         <select id="cyd-referral" name="referral_source" required>
           <option value="">Choose one</option>
           <option>Google search</option>
+          <option>Google Maps</option>
           <option>Friend or family</option>
           <option>Saw us at an event</option>
           <option>Our venue recommended us</option>
@@ -114,6 +123,7 @@
             <input type="radio" name="appointment_location" value="Melville office">
             <span>Melville office &middot; Mon&ndash;Thu 12pm&ndash;8pm, Sat 11am&ndash;3pm</span>
           </label>
+          <p class="form-fineprint" style="margin-top: var(--sp-2);">Can&rsquo;t make it in person? We also do FaceTime, Zoom or phone appointments. Pick a time that works and let us know in the notes below.</p>
         </div>
 
         <div class="field" data-appt-calendar-wrap hidden>
