@@ -142,12 +142,19 @@ function apptText(appt, forCustomer) {
 
 /* ---------- email 1: owner ---------- */
 
+// "6314135554" or "+1 631.413.5554" -> "(631) 413-5554". Anything that isn't a
+// 10-digit US number is left exactly as typed.
+function prettyPhone(p) {
+  const digits = String(p || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+  return digits.length === 10 ? `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}` : p;
+}
+
 function buildOwnerEmail(data) {
   const d = data || {};
   const appt = appointmentOf(d);
   const ev = eventFacts(d);
   const name = clean(d.name) || 'Someone';
-  const phone = clean(d.phone);
+  const phone = prettyPhone(clean(d.phone));
   const email = clean(d.email);
   const location = clean(d.event_location);
   const message = clean(d.notes);

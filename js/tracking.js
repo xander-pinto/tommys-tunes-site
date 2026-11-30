@@ -9,7 +9,7 @@
       touch; first touch is never overwritten. Mirrored in a first-party
       cookie (90 days, SameSite=Lax) in case localStorage is unavailable.
    2. Hidden fields. Fills first_source, first_medium, first_campaign,
-      last_source, gclid, landing_page and referrer on the inquiry form
+      last_source, gclid, landing_page and first_referrer on the inquiry form
       ("check-your-date") when the popup opens and again just before submit,
       which also covers the inline copies on the homepage and contact page.
    3. GA4. Loads gtag.js with Google Signals and ad personalization off.
@@ -26,7 +26,8 @@
   'use strict';
 
   var GA_ID = 'G-0THCJ3ZKZ7';
-  var GA_ON = /^G-[A-Z0-9]{6,}$/.test(GA_ID) && GA_ID !== 'G-XXXXXXX';
+  var GA_ON = /^G-[A-Z0-9]{6,}$/.test(GA_ID) && GA_ID !== 'G-XXXXXXX'
+    && /(^|\.)tommystunes\.com$/.test(location.hostname); // never from localhost or previews, so testing can't pollute GA4
 
   var KEY = 'tt_attrib';
   var COOKIE_DAYS = 90;
@@ -132,7 +133,7 @@
       last_source: sourceOf(l),
       gclid: (l && l.gclid) || (f && f.gclid) || '',
       landing_page: f ? f.landing_page : '',
-      referrer: f ? f.referrer : '',
+      first_referrer: f ? f.referrer : '',   // not "referrer": Netlify adds its own field by that name and overwrites ours
     };
     Object.keys(values).forEach(function (name) {
       var input = form.querySelector('input[type="hidden"][name="' + name + '"]');
@@ -206,6 +207,7 @@
       method: methodOf(form),
       lead_source: String(data.get('referral_source') || ''),
       event_type: String(data.get('event_type') || ''),
+      seen_on_social: String(data.get('seen_on_social') || ''),
     });
   });
 })();

@@ -26,7 +26,7 @@
       <input type="hidden" name="last_source" value="">
       <input type="hidden" name="gclid" value="">
       <input type="hidden" name="landing_page" value="">
-      <input type="hidden" name="referrer" value="">
+      <input type="hidden" name="first_referrer" value="">
 
       <div class="field">
         <label for="cyd-name">Your name</label>
@@ -102,6 +102,24 @@
       <div class="field" data-referral-other hidden>
         <label for="cyd-referral-other">Where did you hear about us?</label>
         <input type="text" id="cyd-referral-other" name="referral_other" placeholder="Tell us where you heard about us">
+      </div>
+
+      <!-- Optional-looking but required: tap any that apply, or "Not yet". The
+           buttons only fill the hidden seen_on_social field (setupSocialSeen in
+           main.js); the field is declared here so Netlify registers it. Not in the
+           owner or customer emails, only in Netlify and GA4. -->
+      <div class="field" data-social-seen>
+        <label id="cyd-social-label">Have you seen us on social media?</label>
+        <p class="appt-slots-label" style="margin:0 0 var(--sp-2);">Tap any that apply.</p>
+        <div class="appt-slots-row" role="group" aria-labelledby="cyd-social-label">
+          <button type="button" class="appt-slot" data-social="TikTok" aria-pressed="false">TikTok</button>
+          <button type="button" class="appt-slot" data-social="YouTube" aria-pressed="false">YouTube</button>
+          <button type="button" class="appt-slot" data-social="Instagram" aria-pressed="false">Instagram</button>
+          <button type="button" class="appt-slot" data-social="Facebook" aria-pressed="false">Facebook</button>
+          <button type="button" class="appt-slot" data-social="Not yet" aria-pressed="false">Not yet</button>
+        </div>
+        <input type="hidden" name="seen_on_social" data-social-input>
+        <p class="appt-error" data-social-error hidden>Please tap at least one, or &ldquo;Not yet.&rdquo;</p>
       </div>
 
       <!-- Optional appointment request. Fields reveal when the box is checked

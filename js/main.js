@@ -802,7 +802,7 @@ function setupAppointmentToggle() {
     const prev = evt.target.closest && evt.target.closest('[data-cal-prev]');
     const next = evt.target.closest && evt.target.closest('[data-cal-next]');
     const dayBtn = evt.target.closest && evt.target.closest('[data-cal-day]');
-    const slotBtn = evt.target.closest && evt.target.closest('.appt-slot');
+    const slotBtn = evt.target.closest && evt.target.closest('.appt-slot[data-slot]');
     if (prev && !prev.disabled) { state.month.setMonth(state.month.getMonth() - 1); renderCalendar(); }
     if (next && !next.disabled) { state.month.setMonth(state.month.getMonth() + 1); renderCalendar(); }
     if (dayBtn && !dayBtn.disabled) { state.day = dayBtn.dataset.calDay; renderCalendar(); renderSlots(); }
@@ -847,6 +847,51 @@ function setupAppointmentValidation() {
   });
 }
 
+
+/* --- "Have you seen us on social media?" Tap buttons write a comma list into
+   the hidden seen_on_social field. "Not yet" and the platforms cancel each
+   other out. Required: a hidden field can't use HTML5 required, so check on
+   submit (registered before setupFormSuccess so it can stop the send). --- */
+function setupSocialSeen() {
+  const press = (b, on) => {
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.classList.toggle('is-picked', on);
+  };
+  const sync = (wrap) => {
+    const picked = Array.from(wrap.querySelectorAll('[data-social][aria-pressed="true"]')).map((b) => b.dataset.social);
+    wrap.querySelector('[data-social-input]').value = picked.join(', ');
+    if (picked.length) wrap.querySelector('[data-social-error]').hidden = true;
+  };
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest && e.target.closest('[data-social]');
+    if (!btn) return;
+    const wrap = btn.closest('[data-social-seen]');
+    const on = btn.getAttribute('aria-pressed') !== 'true';
+    if (on) {
+      const isNone = btn.dataset.social === 'Not yet';
+      wrap.querySelectorAll('[data-social]').forEach((b) => {
+        if ((b.dataset.social === 'Not yet') !== isNone) press(b, false);
+      });
+    }
+    press(btn, on);
+    sync(wrap);
+  });
+  document.addEventListener('submit', (e) => {
+    if (e.defaultPrevented) return;
+    const wrap = e.target.querySelector && e.target.querySelector('[data-social-seen]');
+    if (!wrap || wrap.querySelector('[data-social-input]').value.trim()) return;
+    e.preventDefault();
+    const err = wrap.querySelector('[data-social-error]');
+    err.hidden = false;
+    err.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  document.addEventListener('reset', (e) => {
+    const wrap = e.target.querySelector && e.target.querySelector('[data-social-seen]');
+    if (!wrap) return;
+    wrap.querySelectorAll('[data-social]').forEach((b) => press(b, false));
+    wrap.querySelector('[data-social-error]').hidden = true;
+  });
+}
 
 function setupReferralOther() {
   document.addEventListener('change', (e) => {
@@ -1084,6 +1129,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupReferralOther();
   setupAppointmentToggle();
   setupAppointmentValidation();
+  setupSocialSeen();
   setupFormSuccess();
   renderFeaturedTalent();
   setupHeroVideo();
