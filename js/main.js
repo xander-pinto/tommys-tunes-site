@@ -933,7 +933,7 @@ function setupFormSuccess() {
         body: new URLSearchParams(data).toString(),
       });
       if (!res.ok) throw new Error('HTTP ' + res.status);
-      // Netlify accepted it. tracking.js listens for this to send the GA4
+      // Netlify accepted it. attribution.js listens for this to send the GA4
       // generate_lead event exactly once per submission.
       document.dispatchEvent(new CustomEvent('tt:lead-sent', { detail: { form, data } }));
       showFormSuccess(form, data);

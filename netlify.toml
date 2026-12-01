@@ -212,3 +212,26 @@
   from = "/reviews.html"
   to = "/reviews/"
   status = 301
+
+# Short links for social bios. Each one lands on the homepage with its UTM
+# tags so attribution.js can credit the platform. 302, not 301, so browsers
+# don't cache the hop and the target can change later.
+[[redirects]]
+  from = "/tiktok"
+  to = "/?utm_source=tiktok&utm_medium=social&utm_campaign=bio"
+  status = 302
+
+[[redirects]]
+  from = "/instagram"
+  to = "/?utm_source=instagram&utm_medium=social&utm_campaign=bio"
+  status = 302
+
+[[redirects]]
+  from = "/facebook"
+  to = "/?utm_source=facebook&utm_medium=social&utm_campaign=bio"
+  status = 302
+
+[[redirects]]
+  from = "/youtube"
+  to = "/?utm_source=youtube&utm_medium=social&utm_campaign=bio"
+  status = 302
