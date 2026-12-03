@@ -146,6 +146,16 @@ window.SHOWCASES_DATA = [
     ticketUrl: 'https://longislandbridalexpo.com/longisland-bridal-shows-2/',
   },
 
+  {
+    date: '2027-01-31',
+    dateDisplay: 'January 31, 2027',
+    time: 'Entry at 1:00pm or 2:00pm',
+    venue: 'The Watermill',
+    type: 'Bridal Showcase',
+    note: 'Sunday showcase in Smithtown. Tour the venue, sample the food, and talk through your night with us. Engaged couples get two free tickets.',
+    ticketUrl: 'https://watermillcaterers.ticketspice.com/winter-2027-showcase',
+  },
+
   /* ----------------- PAST ----------------- */
 
   {

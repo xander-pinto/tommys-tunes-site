@@ -132,6 +132,10 @@
       line-height: 1.6;
     }
 
+    /* Keeps the ticket button off the text on the tallest card in a row,
+       where the button's auto margin collapses to nothing. */
+    .showcase-event-note:not(:last-child) { margin-bottom: var(--sp-4); }
+
     .showcase-event-tickets {
       align-self: flex-start;
       margin-top: auto;
