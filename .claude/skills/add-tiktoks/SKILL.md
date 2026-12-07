@@ -59,6 +59,7 @@ Ask: "Where should each one go? Person and/or service page, or 'pass' to shelve 
 ## 5. Apply his placement exactly
 
 - Person slugs come from `js/data/team-data.js` (e.g. `joe-cip`, `anderson`, `leo`, `pj`, `mike-n`, `richie`). Service slugs come from `js/data/services-data.js` (e.g. `weddings`).
+- Caption names that map to slugs (confirmed by Xander): "DJ Dom" is `dominick` (Dom Masino never gets a video), "MC Mike L" is `mike`. "None" means the same as pass.
 - "Pass" means add `shelved: 'Xander passed on it'` and leave the arrays empty.
 - If he leaves someone off a clip whose caption mentions them, rewrite the caption so it doesn't name a person whose page the clip won't be on.
 - Change the pass comment to "Placed by Xander."

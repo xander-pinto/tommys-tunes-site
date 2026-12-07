@@ -320,4 +320,13 @@ window.TIKTOK_DATA = [
   { id: '7712225800153500942', caption: 'PJ gets the tent going, then the bridal party walks in with signs and cutouts.', views: '1542', people: ['pj'], services: ['weddings'] },
   { id: '7711929085806562573', caption: 'Anderson turns a classic into a banger.', views: '4471', people: ['anderson'], services: ['weddings'] },
   { id: '7711579685846600973', caption: 'Spin the bottle at the Waterview, and the whole floor cheers.', views: '1158', people: [], services: ['weddings'] },
+  /* --- Eleventh pass 2026-12-07: seven clips from Dec 1 to Dec 6. Placed by
+     Xander. --- */
+  { id: '7716216590026460430', caption: 'ABBA comes on and the bride takes over, all the way up to the booth with Leo, at the Waterview.', views: '751', people: ['leo'], services: [] },
+  { id: '7715959728618097933', caption: 'Joe Cip. hits the floor with the mic for ABBA, and the whole Watermill picks it up.', views: '709', people: ['joe-cip'], services: [] },
+  { id: '7715628764742438157', caption: 'Every wedding needs friends like these, at Giorgio\'s in Baiting Hollow.', views: '1164', people: [], services: [], shelved: 'Xander passed on it' },
+  { id: '7715237043550326046', caption: 'Limbo at Giorgio\'s: the bride, the groom, then Mike goes under.', views: '739', people: ['mike'], services: [] },
+  { id: '7714909964950572318', caption: 'Dominick and Joe Cip. get everyone up and dancing at Meadowlark, Cutchogue.', views: '1209', people: ['joe-cip', 'dominick'], services: [] },
+  { id: '7714525814888500493', caption: 'The bride wanted club music at her wedding, so we brought the club to the Waterview.', views: '576', people: [], services: ['weddings'] },
+  { id: '7714194494995893517', caption: 'One of the most energetic crowds of the year, with Joe Cip. at the Vanderbilt Museum.', views: '708', people: ['joe-cip'], services: [] },
 ];
