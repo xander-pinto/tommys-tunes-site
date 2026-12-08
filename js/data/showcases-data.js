@@ -156,6 +156,16 @@ window.SHOWCASES_DATA = [
     ticketUrl: 'https://watermillcaterers.ticketspice.com/winter-2027-showcase',
   },
 
+  {
+    date: '2027-01-31',
+    dateDisplay: 'January 31, 2027',
+    time: '12:00pm – 2:00pm',
+    venue: 'Port Jefferson Country Club',
+    type: 'Bridal Showcase',
+    note: 'Sunday showcase on the water. Meet the team, sample the food, and talk through your night. Registration required.',
+    ticketUrl: 'https://www.portjeffersoncountryclub.com/events-and-packages/wedding-showcase',
+  },
+
   /* ----------------- PAST ----------------- */
 
   {

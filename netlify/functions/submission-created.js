@@ -266,6 +266,70 @@ ${summary.trim() ? `
 exports.buildOwnerEmail = buildOwnerEmail;
 exports.buildCustomerEmail = buildCustomerEmail;
 
+/* ---------- save the lead to Supabase ----------
+   Copies every inquiry into the Supabase "leads" table, so leads live in a
+   database we own instead of only in inboxes and Netlify's form list.
+
+   Needs two environment variables in Netlify, never in code:
+     SUPABASE_URL               e.g. https://abcdxyz.supabase.co
+     SUPABASE_SERVICE_ROLE_KEY  Supabase > Project Settings > API keys > service_role
+   If either is missing it logs a warning and skips, so the emails still go out.
+
+   It never throws. A Supabase outage gets logged and the emails carry on. */
+
+async function saveLeadToSupabase(data) {
+  // Accepts the plain project URL, or the API URL Supabase also shows
+  // (".../rest/v1/"), so either one pasted into Netlify works.
+  const url = clean(process.env.SUPABASE_URL).replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
+  const key = clean(process.env.SUPABASE_SERVICE_ROLE_KEY);
+  if (!url || !key) {
+    console.warn('[supabase] SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY not set; lead not saved');
+    return false;
+  }
+
+  // These field names are the exact name="..." attributes on the check-your-date
+  // form (components/modal-check-your-date.html, index.html, contact.html).
+  const val = (k) => clean(data[k]) || null;
+  const heard = clean(data.referral_source) === 'Other' && clean(data.referral_other)
+    ? `Other (${clean(data.referral_other)})` : val('referral_source');
+  const date = clean(data.event_date);
+
+  const row = {
+    client: 'tommys-tunes',
+    name: val('name'),
+    email: val('email'),
+    phone: val('phone'),
+    event_type: val('event_type'),
+    event_date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null,   // anything odd stays in raw only, so the insert can't fail on it
+    venue: val('event_location'),
+    heard_about: heard,
+    seen_on_social: val('seen_on_social'),
+    raw: data,   // the whole submission: notes, appointment, first_source, gclid and the rest
+  };
+
+  try {
+    const res = await fetch(`${url}/rest/v1/leads`, {
+      method: 'POST',
+      headers: {
+        apikey: key,
+        // New Supabase secret keys (sb_secret_...) go only in "apikey". The
+        // legacy service_role key is a JWT (starts "eyJ") and also needs the
+        // Authorization header. This works with either one.
+        ...(key.startsWith('eyJ') ? { Authorization: `Bearer ${key}` } : {}),
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal',
+      },
+      body: JSON.stringify(row),
+    });
+    if (!res.ok) { console.error(`[supabase] insert failed: ${res.status}`, await res.text()); return false; }
+    console.log('[supabase] lead saved');
+    return true;
+  } catch (err) {
+    console.error('[supabase] insert failed:', err.message);
+    return false;
+  }
+}
+
 /* ---------- send ---------- */
 
 async function send(key, message, label) {
@@ -297,10 +361,16 @@ exports.handler = async (event) => {
   const data = payload.data || {};
   if (clean(data['bot-field'])) return { statusCode: 200, body: 'honeypot' };
 
+  // Start the Supabase save now and let it run alongside the emails. It is
+  // awaited at every exit below, and it never throws, so it can't hold up or
+  // break an email.
+  const saved = saveLeadToSupabase(data);
+
   const key = process.env.RESEND_API_KEY;
   const owner = clean(process.env.OWNER_EMAIL).split(',').map(clean).filter(isEmail);
   if (!key || !owner.length) {
     console.warn('[emails] RESEND_API_KEY or OWNER_EMAIL not set; nothing sent');
+    await saved;
     return { statusCode: 200, body: 'not configured' };
   }
   const from = process.env.EMAIL_FROM || DEFAULT_FROM;
@@ -318,6 +388,7 @@ exports.handler = async (event) => {
 
   // allSettled-style: each send catches its own errors, so one failing never stops the other.
   const results = await Promise.all(jobs);
+  await saved;
   // Always 200: an email problem must never look like a failed submission.
   return { statusCode: 200, body: results.every(Boolean) ? 'ok' : 'partial' };
 };

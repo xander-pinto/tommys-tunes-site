@@ -71,6 +71,10 @@ Ask: "Where should each one go? Person and/or service page, or 'pass' to shelve 
 3. Check each page with Playwright. Read the 19-digit ids from the `.tiktok-card` innerHTML, and confirm each clip is on every page it was placed on and not on pages it wasn't.
 4. Get the paths right. People are at `/person/<slug>/`. The event services use keyword URLs from `EVENT_URLS` in `scripts/generate.js`: `weddings` is at `/wedding-dj-long-island/`, `sweet-16-quinces` at `/sweet-16-dj/`, and so on. Everything else is at `/service/<slug>/`.
 
+## 6b. Refresh the homepage TikTok strip
+
+The `.social-strip` in index.html shows rounded TikTok totals. Pull all-time views, likes and shares from Metricool (brand 8396201, TikTok posts metrics TKPO07, TKPO08, TKPO10 from 2020 to today) and sum them. Round DOWN (4.84M becomes 4.8M+), and only change the numbers when a rounded figure goes up. Update the "Last checked" comment above the strip.
+
 ## 7. Report, don't push
 
 Report with a short list of which page each clip landed on. Mention it if a page's grid is getting very long, since clips sort by views and new low-view ones land behind "Show more."
