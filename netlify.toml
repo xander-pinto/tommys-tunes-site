@@ -235,3 +235,10 @@
   from = "/youtube"
   to = "/?utm_source=youtube&utm_medium=social&utm_campaign=bio"
   status = 302
+
+# TikTok nightly stats (netlify/functions/tiktok-nightly.js). Runs at 06:00
+# UTC: 1am New York in winter, 2am in summer. Scheduled functions can't be
+# opened by URL in production; to run it by hand use the "Run now" button
+# under Logs & metrics > Functions > tiktok-nightly in the Netlify UI.
+[functions."tiktok-nightly"]
+  schedule = "0 6 * * *"
