@@ -277,7 +277,7 @@ exports.buildCustomerEmail = buildCustomerEmail;
 
    It never throws. A Supabase outage gets logged and the emails carry on. */
 
-async function saveLeadToSupabase(data) {
+async function saveLeadToSupabase(data, netlifyId) {
   // Accepts the plain project URL, or the API URL Supabase also shows
   // (".../rest/v1/"), so either one pasted into Netlify works.
   const url = clean(process.env.SUPABASE_URL).replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
@@ -304,6 +304,7 @@ async function saveLeadToSupabase(data) {
     venue: val('event_location'),
     heard_about: heard,
     seen_on_social: val('seen_on_social'),
+    netlify_id: clean(netlifyId) || null,   // Netlify's own ID for this submission; the table allows each only once, so the backfill can never double it
     raw: data,   // the whole submission: notes, appointment, first_source, gclid and the rest
   };
 
@@ -364,7 +365,7 @@ exports.handler = async (event) => {
   // Start the Supabase save now and let it run alongside the emails. It is
   // awaited at every exit below, and it never throws, so it can't hold up or
   // break an email.
-  const saved = saveLeadToSupabase(data);
+  const saved = saveLeadToSupabase(data, payload.id);
 
   const key = process.env.RESEND_API_KEY;
   const owner = clean(process.env.OWNER_EMAIL).split(',').map(clean).filter(isEmail);
