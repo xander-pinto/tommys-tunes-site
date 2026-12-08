@@ -277,6 +277,13 @@ exports.buildCustomerEmail = buildCustomerEmail;
 
    It never throws. A Supabase outage gets logged and the emails carry on. */
 
+// Netlify adds the visitor's IP address to every submission. Nothing we build
+// uses it, so our copy leaves it out (Netlify's own form dashboard still has it).
+function withoutIp(data) {
+  const { ip, ...rest } = data || {};
+  return rest;
+}
+
 async function saveLeadToSupabase(data, netlifyId) {
   // Accepts the plain project URL, or the API URL Supabase also shows
   // (".../rest/v1/"), so either one pasted into Netlify works.
@@ -305,7 +312,7 @@ async function saveLeadToSupabase(data, netlifyId) {
     heard_about: heard,
     seen_on_social: val('seen_on_social'),
     netlify_id: clean(netlifyId) || null,   // Netlify's own ID for this submission; the table allows each only once, so the backfill can never double it
-    raw: data,   // the whole submission: notes, appointment, first_source, gclid and the rest
+    raw: withoutIp(data),   // the whole submission: notes, appointment, first_source, gclid and the rest
   };
 
   try {
