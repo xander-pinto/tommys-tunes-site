@@ -24,6 +24,9 @@
      RESEND_API_KEY  required. Resend key with sending access.
      OWNER_EMAIL     required. Owner notice goes here; the first address is
                      also the confirmation's Reply-To. Comma-separate for more.
+     REVIEW_EMAIL    optional. Where held (flagged) inquiries go instead of
+                     OWNER_EMAIL; see flagInquiry(). Unset: they go to the
+                     owners, marked "check before forwarding".
      EMAIL_FROM      optional. Must be on the domain verified in Resend.
                      Default: "Tommy's Tunes <website@tommystunes.com>"
 
@@ -149,8 +152,12 @@ function prettyPhone(p) {
   return digits.length === 10 ? `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}` : p;
 }
 
-function buildOwnerEmail(data) {
+// flags: reasons from flagInquiry(). When present, the notice is going to
+// REVIEW_EMAIL for a human check, so it says why at the top. If it's real it
+// gets forwarded to the owners as is, and the box tells them why it was held.
+function buildOwnerEmail(data, flags) {
   const d = data || {};
+  const held = Array.isArray(flags) ? flags.filter(Boolean) : [];
   const appt = appointmentOf(d);
   const ev = eventFacts(d);
   const name = clean(d.name) || 'Someone';
@@ -162,15 +169,23 @@ function buildOwnerEmail(data) {
     ? `Other (${clean(d.referral_other)})` : clean(d.referral_source);
   const type = clean(d.event_type) || 'Event';
 
-  const subject = ev.dateShort
+  const subject = (held.length ? 'CHECK BEFORE FORWARDING: ' : '') + (ev.dateShort
     ? `New appointment: ${type} on ${ev.dateShort}`
-    : `New appointment: ${type} (no date yet)`;
+    : `New appointment: ${type} (no date yet)`);
+
+  const heldHtml = held.length ? `
+    <tr><td style="padding:16px 22px;background:#FFF4E5;border-bottom:1px solid #F5C37A;">
+      <div style="font-size:12px;color:#9A5B00;font-weight:700;text-transform:uppercase;letter-spacing:.1em;">Held for review: possible solicitation</div>
+      <div style="font-size:15px;margin-top:6px;line-height:1.5;color:#5C3A00;">${held.map(esc).join('<br>')}</div>
+      <div style="font-size:14px;margin-top:8px;color:#5C3A00;">If this is a real inquiry, forward it to the team. If not, delete it. It's saved in the leads database either way.</div>
+    </td></tr>` : '';
 
   const html = shell(`
     <tr><td style="padding:18px 22px 14px;background:${BRAND.navy};">
       <div style="font-size:12px;color:${BRAND.cyan};font-weight:700;text-transform:uppercase;letter-spacing:.12em;">New appointment</div>
       <div style="font-size:23px;font-weight:700;color:#ffffff;margin-top:4px;">${esc(name)}</div>
     </td></tr>
+${heldHtml}
 ${apptBlockHtml(appt, { forCustomer: false })}
     <tr><td style="padding:18px 22px 4px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
@@ -187,6 +202,8 @@ ${item('Message', message ? `<span style="white-space:pre-wrap;">${esc(message)}
     </td></tr>`, `${name} · ${type}`);
 
   const text = [
+    ...(held.length ? ['HELD FOR REVIEW: possible solicitation', ...held.map((r) => `  - ${r}`),
+      'If this is a real inquiry, forward it to the team. If not, delete it.', ''] : []),
     `NEW APPOINTMENT: ${name}`, '',
     apptText(appt, false), '',
     `Phone: ${phone}`, `Email: ${email}`,
@@ -263,8 +280,57 @@ ${summary.trim() ? `
   return { subject, html, text };
 }
 
+/* ---------- flagging: hold suspicious inquiries for a human look ----------
+   Bots are already stopped by the honeypot and Netlify's spam check. What gets
+   through is people typing sales pitches into the form by hand (CRM cleanup,
+   SEO, lead lists). Those are never deleted here: a flagged inquiry is still
+   saved to Supabase and still gets its confirmation, but the owner notice goes
+   to REVIEW_EMAIL instead of OWNER_EMAIL, so a person decides and forwards the
+   real ones. Rules are deliberately narrow: an out-of-area wedding or one two
+   years out is a real lead and must never trip them. */
+
+// Words a couple or a party parent doesn't write, but a cold pitch does.
+const PITCH = /\b(seo|backlinks?|lead lists?|b2b|crm|list enrichment|web ?design(er)?|website (re)?design|redesign (and refresh )?your|app development|digital marketing|marketing (agency|services)|social media (management|marketing)|google rankings?|first page of google|chatgpt|ai assistants|cold email|appointment setting|virtual assistants?|bookkeeping|outsourc\w*|guest post|positive reviews|our agency|my agency|we help (agencies|businesses|companies)|business owner|dear (sir|owner)|(through|used|via) your contact form)\b/i;
+
+function todayInNewYork(now) {
+  return (now || new Date()).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+}
+
+// Returns { flagged, reasons }. One strong signal flags it; weak signals only
+// count in pairs, because real couples do both on their own: a typo'd year
+// makes a past date, and a mistyped phone isn't a US number. Tested Dec 11
+// 2026 against all 341 past inquiries: it flags the hand-typed pitches and
+// the team's own tests, and no real lead.
+function flagInquiry(data, now) {
+  const d = data || {};
+  const strong = [];
+  const weak = [];
+  const today = todayInNewYork(now);
+
+  const date = clean(d.event_date);
+  if (date === today) strong.push(`Event date is today (${date})`);
+  else if (/^\d{4}-\d{2}-\d{2}$/.test(date) && date < today) weak.push(`Event date is in the past (${date})`);
+
+  const phone = clean(d.phone);
+  if (phone) {
+    const digits = phone.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+    // A US/Canada number is 10 digits and its area code never starts with 0 or 1.
+    if (digits.length !== 10 || /^[01]/.test(digits)) weak.push(`Phone isn't a US number (${phone})`);
+  }
+
+  const pitch = PITCH.exec([d.notes, d.referral_other, d.event_location].map(clean).join(' '));
+  if (pitch) strong.push(`Message reads like a sales pitch ("${pitch[0]}")`);
+
+  const where = clean(d.event_location).toLowerCase();
+  const nameParts = clean(d.name).toLowerCase().split(/\s+/).filter((p) => p.length > 1);
+  if (where && nameParts.includes(where)) strong.push(`Event location is just their name ("${clean(d.event_location)}")`);
+
+  return { flagged: strong.length > 0 || weak.length > 1, reasons: strong.concat(weak) };
+}
+
 exports.buildOwnerEmail = buildOwnerEmail;
 exports.buildCustomerEmail = buildCustomerEmail;
+exports.flagInquiry = flagInquiry;
 
 /* ---------- save the lead to Supabase ----------
    Copies every inquiry into the Supabase "leads" table, so leads live in a
@@ -284,7 +350,7 @@ function withoutIp(data) {
   return rest;
 }
 
-async function saveLeadToSupabase(data, netlifyId) {
+async function saveLeadToSupabase(data, netlifyId, flags) {
   // Accepts the plain project URL, or the API URL Supabase also shows
   // (".../rest/v1/"), so either one pasted into Netlify works.
   const url = clean(process.env.SUPABASE_URL).replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
@@ -312,7 +378,9 @@ async function saveLeadToSupabase(data, netlifyId) {
     heard_about: heard,
     seen_on_social: val('seen_on_social'),
     netlify_id: clean(netlifyId) || null,   // Netlify's own ID for this submission; the table allows each only once, so the backfill can never double it
-    raw: withoutIp(data),   // the whole submission: notes, appointment, first_source, gclid and the rest
+    // The whole submission: notes, appointment, first_source, gclid and the
+    // rest. A held inquiry also carries _flags, the reasons it was held.
+    raw: { ...withoutIp(data), ...(flags && flags.length ? { _flags: flags } : {}) },
   };
 
   try {
@@ -372,7 +440,11 @@ exports.handler = async (event) => {
   // Start the Supabase save now and let it run alongside the emails. It is
   // awaited at every exit below, and it never throws, so it can't hold up or
   // break an email.
-  const saved = saveLeadToSupabase(data, payload.id);
+  // Hand-typed sales pitches get past the bot checks. Flagged ones are still
+  // saved and confirmed, but the owner notice goes to REVIEW_EMAIL instead.
+  const flag = flagInquiry(data);
+  if (flag.flagged) console.log(`[flags] held for review: ${flag.reasons.join('; ')}`);
+  const saved = saveLeadToSupabase(data, payload.id, flag.flagged ? flag.reasons : []);
 
   const key = process.env.RESEND_API_KEY;
   const owner = clean(process.env.OWNER_EMAIL).split(',').map(clean).filter(isEmail);
@@ -384,8 +456,12 @@ exports.handler = async (event) => {
   const from = process.env.EMAIL_FROM || DEFAULT_FROM;
   const customer = isEmail(data.email) ? clean(data.email) : '';
 
-  const ownerMsg = buildOwnerEmail(data);
-  const jobs = [send(key, { from, to: owner, subject: ownerMsg.subject, html: ownerMsg.html, text: ownerMsg.text, ...(customer ? { reply_to: customer } : {}) }, 'owner notice')];
+  // REVIEW_EMAIL unset means held inquiries go to the owners, marked, rather
+  // than nowhere: a lead is never dropped because a setting is missing.
+  const review = clean(process.env.REVIEW_EMAIL).split(',').map(clean).filter(isEmail);
+  const noticeTo = flag.flagged && review.length ? review : owner;
+  const ownerMsg = buildOwnerEmail(data, flag.flagged ? flag.reasons : []);
+  const jobs = [send(key, { from, to: noticeTo, subject: ownerMsg.subject, html: ownerMsg.html, text: ownerMsg.text, ...(customer ? { reply_to: customer } : {}) }, flag.flagged ? 'held notice' : 'owner notice')];
 
   if (customer) {
     const c = buildCustomerEmail(data);

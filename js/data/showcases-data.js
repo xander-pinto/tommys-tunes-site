@@ -166,6 +166,15 @@ window.SHOWCASES_DATA = [
     ticketUrl: 'https://www.portjeffersoncountryclub.com/events-and-packages/wedding-showcase',
   },
 
+  {
+    date: '2027-02-07',
+    dateDisplay: 'February 7, 2027',
+    time: '1:00pm – 4:00pm',
+    venue: 'Flowerfield',
+    type: 'Bridal Showcase',
+    note: 'Sunday showcase in St. James, open to the public. Meet the team, see the setups live, and talk through your night.',
+  },
+
   /* ----------------- PAST ----------------- */
 
   {
