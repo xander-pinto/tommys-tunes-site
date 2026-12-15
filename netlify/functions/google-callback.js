@@ -8,8 +8,9 @@
 
    1. START: open that URL with nothing after it. Sets a one-time state
       cookie and sends you to Google's "Allow access?" screen, asking
-      for read-only Search Console + Analytics (plus your email, so the
-      saved row says whose login it is).
+      for read-only Search Console + Analytics, Business Profile (its only
+      scope is business.manage; the job just reads), plus your email so
+      the saved row says whose login it is.
    2. RETURN: Google sends the browser back with ?code=...&state=...
       The state is checked against the cookie, the code is swapped for
       tokens, and the refresh token is saved to Supabase oauth_tokens
@@ -34,6 +35,8 @@ const SCOPES = [
   'email',
   'https://www.googleapis.com/auth/webmasters.readonly',
   'https://www.googleapis.com/auth/analytics.readonly',
+  // Business Profile has no read-only scope; the nightly job only reads.
+  'https://www.googleapis.com/auth/business.manage',
 ].join(' ');
 const STATE_COOKIE = 'g_oauth_state';
 const COOKIE_PATH = '/.netlify/functions/google-callback';
@@ -173,12 +176,12 @@ exports.handler = async (event) => {
     });
 
     const granted = clean(tok.scope);
-    const missing = ['webmasters.readonly', 'analytics.readonly'].filter((s) => !granted.includes(s));
+    const missing = ['webmasters.readonly', 'analytics.readonly', 'business.manage'].filter((s) => !granted.includes(s));
     console.log(`[google] connected ${clean(info.email)}; missing scopes: ${missing.join(',') || 'none'}`);
     return page(200, missing.length ? 'Connected, but something is missing' : 'Google connected',
       missing.length
         ? `Saved, but these were not allowed: ${missing.join(', ')}. Start again and tick every box on Google's screen.`
-        : `${clean(info.email)} is connected for Search Console and Analytics (read-only). You can close this tab.`,
+        : `${clean(info.email)} is connected for Search Console, Analytics and Business Profile. You can close this tab.`,
       { 'Set-Cookie': clearCookie });
   } catch (err) {
     console.error('[google] callback failed:', err.message);

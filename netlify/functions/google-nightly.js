@@ -1,5 +1,5 @@
 /* ============================================================
-   Google nightly stats: Search Console + GA4 -> Supabase
+   Google nightly stats: Search Console + GA4 + Business Profile -> Supabase
    (scheduled; see [functions."google-nightly"] in netlify.toml)
 
    Logs in with the owner's saved Google pass (refresh token in Supabase
@@ -7,8 +7,12 @@
      1. Search Console daily totals     -> search_daily
      2. Search Console phrase x page    -> search_queries
      3. GA4 sessions/users by channel   -> web_daily
-   Each night it re-pulls the last 7 days, because Google keeps
-   finalising recent days; same-day rows are updated, never duplicated.
+     4. Business Profile listings       -> gbp_locations
+     5. Business Profile daily metrics  -> gbp_daily (views, calls, clicks)
+     6. Business Profile reviews        -> gbp_reviews (no reviewer names)
+   Each night it re-pulls the last 7 days (14 for Business Profile, which
+   reports later), because Google keeps finalising recent days; same-day
+   rows are updated, never duplicated.
    The one-time history backfill uses the same code:
    ~/Desktop/pinto-pipeline/backfill_google.js
 
@@ -28,6 +32,7 @@ const CLIENT = 'tommys-tunes';
 const GSC_SITE = 'https://tommystunes.com/';
 const GA4_PROPERTY = '551372735';
 const NIGHTLY_DAYS = 7;
+const GBP_NIGHTLY_DAYS = 14;
 const DEFAULT_FROM = "Tommy's Tunes <website@tommystunes.com>";
 const RECONNECT = 'https://tommystunes.com/.netlify/functions/google-callback';
 
@@ -165,6 +170,112 @@ async function ga4(token, start, end) {
   return { rows: rows.length };
 }
 
+/* ---------- Google Business Profile ---------- */
+
+const GBP_METRICS = [
+  'BUSINESS_IMPRESSIONS_DESKTOP_MAPS', 'BUSINESS_IMPRESSIONS_DESKTOP_SEARCH',
+  'BUSINESS_IMPRESSIONS_MOBILE_MAPS', 'BUSINESS_IMPRESSIONS_MOBILE_SEARCH',
+  'CALL_CLICKS', 'WEBSITE_CLICKS', 'BUSINESS_DIRECTION_REQUESTS',
+  'BUSINESS_CONVERSATIONS', 'BUSINESS_BOOKINGS',
+];
+const STARS = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4, FIVE: 5 };
+
+async function googleGet(url, token) {
+  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const msg = (json.error && (json.error.message || json.error.status)) || '';
+    throw new Error(`google ${new URL(url).hostname} ${res.status}: ${clean(msg).slice(0, 300)}`);
+  }
+  return json;
+}
+
+// Every listing the login can see, across all its accounts (personal + location groups).
+async function gbpLocations(token) {
+  const accounts = [];
+  for (let pageToken = ''; ;) {
+    const j = await googleGet(`https://mybusinessaccountmanagement.googleapis.com/v1/accounts?pageSize=20${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`, token);
+    accounts.push(...(j.accounts || []));
+    if (!j.nextPageToken) break;
+    pageToken = j.nextPageToken;
+  }
+  const seen = new Map();
+  for (const acc of accounts) {
+    for (let pageToken = ''; ;) {
+      const j = await googleGet(`https://mybusinessbusinessinformation.googleapis.com/v1/${acc.name}/locations?readMask=name,title,storefrontAddress&pageSize=100${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`, token);
+      for (const loc of j.locations || []) {
+        const id = loc.name.split('/').pop();
+        if (seen.has(id)) continue;
+        const a = loc.storefrontAddress || {};
+        seen.set(id, {
+          client: CLIENT, location_id: id, account_id: acc.name.split('/').pop(), title: loc.title || null,
+          address: [...(a.addressLines || []), a.locality, a.administrativeArea].filter(Boolean).join(', ') || null,
+          updated_at: new Date().toISOString(),
+        });
+      }
+      if (!j.nextPageToken) break;
+      pageToken = j.nextPageToken;
+    }
+  }
+  return [...seen.values()];
+}
+
+async function gbpDaily(token, loc, start, end) {
+  const [sy, sm, sd] = start.split('-').map(Number);
+  const [ey, em, ed] = end.split('-').map(Number);
+  const qs = new URLSearchParams();
+  GBP_METRICS.forEach((m) => qs.append('dailyMetrics', m));
+  Object.entries({ year: sy, month: sm, day: sd }).forEach(([k, v]) => qs.append(`dailyRange.startDate.${k}`, v));
+  Object.entries({ year: ey, month: em, day: ed }).forEach(([k, v]) => qs.append(`dailyRange.endDate.${k}`, v));
+  const j = await googleGet(`https://businessprofileperformance.googleapis.com/v1/locations/${loc.location_id}:fetchMultiDailyMetricsTimeSeries?${qs}`, token);
+  const rows = [];
+  for (const multi of j.multiDailyMetricTimeSeries || []) {
+    for (const series of multi.dailyMetricTimeSeries || []) {
+      for (const dv of (series.timeSeries && series.timeSeries.datedValues) || []) {
+        const d = dv.date || {};
+        rows.push({
+          client: CLIENT, location_id: loc.location_id, metric: series.dailyMetric,
+          date: `${d.year}-${String(d.month).padStart(2, '0')}-${String(d.day).padStart(2, '0')}`,
+          value: Number(dv.value || 0), // Google leaves value out on zero days
+        });
+      }
+    }
+  }
+  await upsert('gbp_daily', 'client,location_id,date,metric', rows);
+  return rows.length;
+}
+
+async function gbpReviews(token, loc) {
+  const rows = [];
+  for (let pageToken = ''; ;) {
+    const j = await googleGet(`https://mybusiness.googleapis.com/v4/accounts/${loc.account_id}/locations/${loc.location_id}/reviews?pageSize=50${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`, token);
+    for (const r of j.reviews || []) {
+      rows.push({
+        client: CLIENT, location_id: loc.location_id, review_id: r.reviewId,
+        rating: STARS[r.starRating] || null, comment: r.comment || null,
+        created_at: r.createTime || null, updated_at: r.updateTime || null,
+        replied: !!r.reviewReply, reply_at: (r.reviewReply && r.reviewReply.updateTime) || null,
+      });
+    }
+    if (!j.nextPageToken) break;
+    pageToken = j.nextPageToken;
+  }
+  await upsert('gbp_reviews', 'client,location_id,review_id', rows);
+  return rows.length;
+}
+
+async function gbp(token, start, end, withReviews) {
+  const locs = await gbpLocations(token);
+  if (!locs.length) throw new Error('the Google login sees no Business Profile listings');
+  await upsert('gbp_locations', 'client,location_id', locs);
+  let days = 0, reviews = 0;
+  for (const loc of locs) {
+    days += await gbpDaily(token, loc, start, end);
+    if (withReviews) reviews += await gbpReviews(token, loc);
+  }
+  return { locations: locs.length, metric_rows: days, reviews: withReviews ? reviews : '-' };
+}
+
 /* ---------- alert ---------- */
 
 async function alert(subject, lines) {
@@ -190,13 +301,17 @@ async function alert(subject, lines) {
 
 /* ---------- run ---------- */
 
-async function run(start, end) {
+// opts.gbpStart: Business Profile reports later than Search Console, so the
+// nightly run reads a longer window for it. opts.reviews: false skips the
+// review pull (the backfill only needs it once).
+async function run(start, end, opts = {}) {
   const token = await googleToken();
   const problems = [];
   const out = {};
-  // Separate tries: a Search Console failure shouldn't cost the GA4 data.
+  // Separate tries: one source failing shouldn't cost the others.
   try { out.search = await searchConsole(token, start, end); } catch (e) { problems.push(`Search Console: ${e.message}`); }
   try { out.ga4 = await ga4(token, start, end); } catch (e) { problems.push(`GA4: ${e.message}`); }
+  try { out.gbp = await gbp(token, opts.gbpStart || start, end, opts.reviews !== false); } catch (e) { problems.push(`Business Profile: ${e.message}`); }
   return { out, problems };
 }
 
@@ -205,12 +320,12 @@ exports.handler = async () => {
   const end = daysAgo(1);
   let result;
   try {
-    result = await run(start, end);
+    result = await run(start, end, { gbpStart: daysAgo(GBP_NIGHTLY_DAYS) });
   } catch (err) {
     result = { out: {}, problems: [err.message] };
   }
   const { out, problems } = result;
-  console.log(`[google-nightly] ${start}..${end}: search ${JSON.stringify(out.search || null)}, ga4 ${JSON.stringify(out.ga4 || null)}`);
+  console.log(`[google-nightly] ${start}..${end}: search ${JSON.stringify(out.search || null)}, ga4 ${JSON.stringify(out.ga4 || null)}, gbp ${JSON.stringify(out.gbp || null)}`);
   if (problems.length) {
     problems.forEach((p) => console.error('[google-nightly]', p));
     await alert(`Google nightly stats failed (${end})`, problems);
