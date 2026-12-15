@@ -73,7 +73,8 @@ window.SHOWCASES_DATA = [
     time: '11:00am – 2:00pm',
     venue: 'Opus Steakhouse',
     type: 'Bridal Showcase',
-    note: 'Sunday showcase. Meet the team, see the setups, and talk through your night.',
+    note: 'Sunday showcase. Tour the venue, sample the food, and talk through your night with us. Engaged couples get two free tickets. Space is limited.',
+    ticketUrl: 'https://opussteakhouse.ticketspice.com/january-24-2027-wedding-showcase',
   },
   {
     date: '2027-01-24',

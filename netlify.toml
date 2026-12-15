@@ -242,3 +242,8 @@
 # under Logs & metrics > Functions > tiktok-nightly in the Netlify UI.
 [functions."tiktok-nightly"]
   schedule = "0 6 * * *"
+
+# Google nightly stats (netlify/functions/google-nightly.js): Search Console
+# + GA4 into Supabase. 06:30 UTC, half an hour after the TikTok job.
+[functions."google-nightly"]
+  schedule = "30 6 * * *"
