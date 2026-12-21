@@ -329,4 +329,16 @@ window.TIKTOK_DATA = [
   { id: '7714909964950572318', caption: 'Dominick and Joe Cip. get everyone up and dancing at Meadowlark, Cutchogue.', views: '1209', people: ['joe-cip', 'dominick'], services: [] },
   { id: '7714525814888500493', caption: 'The bride wanted club music at her wedding, so we brought the club to the Waterview.', views: '576', people: [], services: ['weddings'] },
   { id: '7714194494995893517', caption: 'One of the most energetic crowds of the year, with Joe Cip. at the Vanderbilt Museum.', views: '708', people: ['joe-cip'], services: [] },
+  /* --- Twelfth pass 2026-12-21: ten clips from Dec 7 to Dec 20. Placed by
+     Xander. --- */
+  { id: '7721500898018725133', caption: 'Their first dance under the tent as the sun went down at Meadowlark, Cutchogue.', views: '511', people: [], services: ['weddings'] },
+  { id: '7721064321312230669', caption: 'Another night of memories at Land\'s End, Sayville, with Joe Cip. on the mic.', views: '2815', people: [], services: [], shelved: 'Xander passed on it' },
+  { id: '7720405584813591821', caption: 'Mike brings the bride and groom in from the balcony above the whole room at Fox Hollow, Woodbury.', views: '2982', people: ['mike'], services: ['weddings'] },
+  { id: '7719258206110862605', caption: 'Swag Surfin\' came on right before dinner at Giorgio\'s, and Anderson had the whole floor surfing instead of sitting down.', views: '9224', people: ['anderson'], services: [] },
+  { id: '7718965753428577549', caption: 'It\'s not a wedding until Mr. Brightside plays, with Rich on the decks at the Watermill.', views: '4961', people: ['richie'], services: [] },
+  { id: '7718524266416803086', caption: 'Every generation knows the words to this one, with Joe Cip. at Meadowlark, Cutchogue.', views: '2053', people: ['joe-cip'], services: [] },
+  { id: '7718184383479303437', caption: 'Leo brings the couple in and the whole Watermill is on its feet from the first second.', views: '4214', people: ['leo'], services: ['weddings'] },
+  { id: '7717823999987715342', caption: 'The brand new Mr. and Mrs. make their entrance with Leo at the Waterview, Port Jefferson.', views: '1182', people: ['leo'], services: ['weddings'] },
+  { id: '7717476246917106958', caption: 'Joe Cip. kicks it off on the mic and the whole tent hits the floor at Meadowlark.', views: '865', people: ['joe-cip'], services: [] },
+  { id: '7716707603698470175', caption: 'Anderson keeps the energy going at the Watermill, Smithtown.', views: '1172', people: ['anderson'], services: [] },
 ];
