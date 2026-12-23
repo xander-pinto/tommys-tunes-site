@@ -660,8 +660,7 @@ p {
   font-size: var(--fs-xs);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--royal-blue);
-  opacity: 0.75;
+  color: var(--royal-blue); /* full strength: at 0.75 opacity it failed contrast (3.5:1) */
   margin-bottom: var(--sp-2);
 }
 
@@ -1178,7 +1177,7 @@ p {
   flex-direction: column;
   gap: var(--sp-3);
   font-size: var(--fs-xs);
-  color: rgba(181, 212, 244, 0.55);
+  color: rgba(181, 212, 244, 0.7); /* 0.55 was 4.4:1, just under the 4.5:1 minimum */
 }
 
 @media (min-width: 700px) {
@@ -4692,8 +4691,7 @@ body.has-solid-nav .nav {
   font-family: var(--font-serif);
   font-style: italic;
   font-size: var(--fs-sm);
-  color: var(--charcoal);
-  opacity: 0.7;
+  color: #5c5f66; /* was charcoal at 0.7 opacity, 2.9:1; this passes on both light backgrounds */
   text-align: center;
   margin-top: var(--sp-3);
 }

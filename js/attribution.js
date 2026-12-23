@@ -13,6 +13,10 @@
       ("check-your-date") when the popup opens and again just before submit,
       which also covers the inline copies on the homepage and contact page.
    3. GA4. Loads gtag.js with Google Signals and ad personalization off.
+      Not loaded at all when the browser sends Global Privacy Control.
+      RULE (Dec 23 2026): never add an ad pixel (Meta, TikTok, Google Ads
+      conversion tag) or session recording without a consent banner that
+      blocks it until the visitor clicks Accept.
       Sends generate_lead once, only after Netlify accepts a submission
       (main.js dispatches "tt:lead-sent" after a response.ok), and
       contact_click on any tel: or sms: link. Never sends name, email,
@@ -27,7 +31,8 @@
 
   var GA_ID = 'G-0THCJ3ZKZ7';
   var GA_ON = /^G-[A-Z0-9]{6,}$/.test(GA_ID) && GA_ID !== 'G-XXXXXXX'
-    && /(^|\.)tommystunes\.com$/.test(location.hostname); // never from localhost or previews, so testing can't pollute GA4
+    && /(^|\.)tommystunes\.com$/.test(location.hostname) // never from localhost or previews, so testing can't pollute GA4
+    && navigator.globalPrivacyControl !== true; // visitor's browser asks not to be tracked (GPC): skip GA4 entirely
 
   var KEY = 'tt_attrib';
   var COOKIE_DAYS = 90;

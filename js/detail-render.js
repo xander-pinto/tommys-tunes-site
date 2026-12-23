@@ -69,8 +69,8 @@
     }
     const html = images
       .map(
-        (src) => `
-          <a class="gallery-tile" href="${escapeHTML(src)}" data-lightbox="${escapeHTML(src)}">
+        (src, i) => `
+          <a class="gallery-tile" href="${escapeHTML(src)}" data-lightbox="${escapeHTML(src)}" aria-label="View photo ${i + 1} full size">
             <img src="${escapeHTML(src)}" alt="" loading="lazy" onerror="this.parentElement.style.display='none'">
           </a>
         `,

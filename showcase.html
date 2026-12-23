@@ -114,7 +114,6 @@
       letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--royal-blue);
-      opacity: 0.7;
       margin-bottom: var(--sp-3);
     }
 
@@ -320,7 +319,7 @@
       margin-top: var(--sp-5);
     }
 
-    #featured-reel .reel-more a { color: var(--electric-cyan); }
+    #featured-reel .reel-more a { color: var(--electric-cyan); text-decoration: underline; text-underline-offset: 3px; }
 
     /* The calendar sits beside a photo at laptop width, so the dates stop
        being a bare list of text in a wide empty band. */
@@ -396,38 +395,38 @@
 
       <div class="demo-grid">
         <div class="demo-item">
-          <div class="demo-embed">
-            <iframe src="https://www.youtube.com/embed/PF-G36jukFc" title="A wedding at Sunken Meadow, start to finish." loading="lazy"
-              allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-          </div>
+          <button type="button" class="demo-embed demo-facade" data-demo-id="PF-G36jukFc" aria-label="Play video: A wedding at Sunken Meadow, start to finish.">
+            <img src="https://i.ytimg.com/vi/PF-G36jukFc/maxresdefault.jpg" data-fallback="https://i.ytimg.com/vi/PF-G36jukFc/hqdefault.jpg" alt="" loading="lazy">
+            <span class="demo-play" aria-hidden="true"></span>
+          </button>
           <p class="demo-caption">A wedding at Sunken Meadow, start to finish.</p>
         </div>
         <div class="demo-item">
-          <div class="demo-embed">
-            <iframe src="https://www.youtube.com/embed/qyRc-wBg8s0" title="A Sweet 16, from the entrance to the last song." loading="lazy"
-              allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-          </div>
+          <button type="button" class="demo-embed demo-facade" data-demo-id="qyRc-wBg8s0" aria-label="Play video: A Sweet 16, from the entrance to the last song.">
+            <img src="https://i.ytimg.com/vi/qyRc-wBg8s0/maxresdefault.jpg" data-fallback="https://i.ytimg.com/vi/qyRc-wBg8s0/hqdefault.jpg" alt="" loading="lazy">
+            <span class="demo-play" aria-hidden="true"></span>
+          </button>
           <p class="demo-caption">A Sweet 16, from the entrance to the last song.</p>
         </div>
         <div class="demo-item">
-          <div class="demo-embed">
-            <iframe src="https://www.youtube.com/embed/IYZ1Gf-01T4" title="A Bar Mitzvah, with Joe Cip. on the mic." loading="lazy"
-              allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-          </div>
+          <button type="button" class="demo-embed demo-facade" data-demo-id="IYZ1Gf-01T4" aria-label="Play video: A Bar Mitzvah, with Joe Cip. on the mic.">
+            <img src="https://i.ytimg.com/vi/IYZ1Gf-01T4/maxresdefault.jpg" data-fallback="https://i.ytimg.com/vi/IYZ1Gf-01T4/hqdefault.jpg" alt="" loading="lazy">
+            <span class="demo-play" aria-hidden="true"></span>
+          </button>
           <p class="demo-caption">A Bar Mitzvah, with Joe Cip. on the mic.</p>
         </div>
         <div class="demo-item">
-          <div class="demo-embed">
-            <iframe src="https://www.youtube.com/embed/eWjwECUgGqY" title="A prom, with Joe Cip. and DJ Anderson." loading="lazy"
-              allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-          </div>
+          <button type="button" class="demo-embed demo-facade" data-demo-id="eWjwECUgGqY" aria-label="Play video: A prom, with Joe Cip. and DJ Anderson.">
+            <img src="https://i.ytimg.com/vi/eWjwECUgGqY/maxresdefault.jpg" data-fallback="https://i.ytimg.com/vi/eWjwECUgGqY/hqdefault.jpg" alt="" loading="lazy">
+            <span class="demo-play" aria-hidden="true"></span>
+          </button>
           <p class="demo-caption">A prom, with Joe Cip. and DJ Anderson.</p>
         </div>
         <div class="demo-item">
-          <div class="demo-embed">
-            <iframe src="https://www.youtube.com/embed/Dvq15l_PFgk" title="A night at East Wind, cut down to the highlights." loading="lazy"
-              allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-          </div>
+          <button type="button" class="demo-embed demo-facade" data-demo-id="Dvq15l_PFgk" aria-label="Play video: A night at East Wind, cut down to the highlights.">
+            <img src="https://i.ytimg.com/vi/Dvq15l_PFgk/maxresdefault.jpg" data-fallback="https://i.ytimg.com/vi/Dvq15l_PFgk/hqdefault.jpg" alt="" loading="lazy">
+            <span class="demo-play" aria-hidden="true"></span>
+          </button>
           <p class="demo-caption">A night at East Wind, cut down to the highlights.</p>
         </div>
       </div>
@@ -672,6 +671,37 @@
   <div data-component="footer"></div>
   <div data-component="modal"></div>
 
+  <script>
+    /* Showcase videos load YouTube only when someone presses play, the same as
+       the service pages, so nothing is sent to YouTube before that click. */
+    document.querySelectorAll('.demo-facade img[data-fallback]').forEach(function (img) {
+      img.addEventListener('error', function () {
+        var fb = img.getAttribute('data-fallback');
+        if (fb) { img.removeAttribute('data-fallback'); img.src = fb; }
+      });
+      // A missing maxresdefault comes back as a 120px grey placeholder, not an error.
+      img.addEventListener('load', function () {
+        var fb = img.getAttribute('data-fallback');
+        if (fb && img.naturalWidth && img.naturalWidth < 200) { img.removeAttribute('data-fallback'); img.src = fb; }
+      });
+      if (img.complete && img.naturalWidth && img.naturalWidth < 200) img.src = img.getAttribute('data-fallback');
+    });
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest && e.target.closest('.demo-facade');
+      if (!btn) return;
+      var id = btn.getAttribute('data-demo-id');
+      if (!id) return;
+      var wrap = document.createElement('div');
+      wrap.className = 'demo-embed';
+      var frame = document.createElement('iframe');
+      frame.src = 'https://www.youtube.com/embed/' + encodeURIComponent(id) + '?autoplay=1';
+      frame.title = (btn.getAttribute('aria-label') || 'Video').replace(/^Play video: /, '');
+      frame.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture';
+      frame.setAttribute('allowfullscreen', '');
+      wrap.appendChild(frame);
+      btn.replaceWith(wrap);
+    });
+  </script>
   <script src="/js/data/showcases-data.js"></script>
   <script src="/js/attribution.js" defer></script>
   <script src="/js/main.js" defer></script>
