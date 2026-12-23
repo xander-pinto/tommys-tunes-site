@@ -176,6 +176,52 @@ window.SHOWCASES_DATA = [
     note: 'Sunday showcase in St. James, open to the public. Meet the team, see the setups live, and talk through your night.',
   },
 
+  {
+    date: '2027-01-10',
+    dateDisplay: 'January 10, 2027',
+    time: '12:00pm – 3:00pm',
+    venue: 'The Inn At East Wind',
+    type: 'Bridal Showcase',
+    note: 'LI Bridal Expo Super Show. Wading River.',
+    ticketUrl: 'https://longislandbridalexpo.com/longisland-bridal-shows-2/',
+  },
+  {
+    date: '2027-02-28',
+    dateDisplay: 'February 28, 2027',
+    time: '12:00pm – 3:00pm',
+    venue: 'Atlantis Banquet & Events - Riverhead',
+    type: 'Bridal Showcase',
+    note: 'LI Bridal Expo Super Show.',
+    ticketUrl: 'https://longislandbridalexpo.com/longisland-bridal-shows-2/',
+  },
+  {
+    date: '2027-04-25',
+    dateDisplay: 'April 25, 2027',
+    time: '12:00pm – 3:00pm',
+    venue: 'Atlantis Banquet & Events - Riverhead',
+    type: 'Bridal Showcase',
+    note: 'LI Bridal Expo Super Show.',
+    ticketUrl: 'https://longislandbridalexpo.com/longisland-bridal-shows-2/',
+  },
+  {
+    date: '2027-08-08',
+    dateDisplay: 'August 8, 2027',
+    time: '12:00pm – 3:00pm',
+    venue: 'The Inn At East Wind',
+    type: 'Bridal Showcase',
+    note: 'LI Bridal Expo Super Show. Wading River.',
+    ticketUrl: 'https://longislandbridalexpo.com/longisland-bridal-shows-2/',
+  },
+  {
+    date: '2027-11-07',
+    dateDisplay: 'November 7, 2027',
+    time: '12:00pm – 3:00pm',
+    venue: 'Atlantis Banquet & Events - Riverhead',
+    type: 'Bridal Showcase',
+    note: 'LI Bridal Expo Super Show.',
+    ticketUrl: 'https://longislandbridalexpo.com/longisland-bridal-shows-2/',
+  },
+
   /* ----------------- PAST ----------------- */
 
   {
